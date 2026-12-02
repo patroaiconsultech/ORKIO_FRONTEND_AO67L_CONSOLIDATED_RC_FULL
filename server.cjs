@@ -25,6 +25,19 @@ function canonicalWwwRedirect(req, res, next) {
 
 app.use(canonicalWwwRedirect);
 
+// Cross-project institutional homepage bridge (draft only).
+// The PatroAI commercial landing R11 is deployed independently at patroai.com.br.
+// Keep the ORKIO application, API, blog and legal pages on this service unchanged.
+function routeInstitutionalHomepage(req, res, next) {
+  const host = String(req.headers.host || "").split(":")[0].toLowerCase();
+  if ((req.method === "GET" || req.method === "HEAD") &&
+      host === "www.patroai.com" && req.path === "/") {
+    return res.redirect(302, "https://patroai.com.br" + req.originalUrl);
+  }
+  return next();
+}
+app.use(routeInstitutionalHomepage);
+
 const PORT = process.env.PORT || 8080;
 const API_BASE_URL = (process.env.API_BASE_URL || "").replace(/\/+$/, "");
 const USE_API_PROXY = /^(1|true|yes|on)$/i.test(
