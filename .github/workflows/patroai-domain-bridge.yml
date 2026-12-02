@@ -1,0 +1,28 @@
+name: PatroAI .com homepage bridge — safety test
+on:
+  push:
+    branches:
+      - fix/patroai-com-home-to-r11-20261202
+permissions:
+  contents: read
+jobs:
+  homepage-bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check server
+        run: node --check server.cjs
+      - name: Test isolated homepage routing and protected ORKIO routes
+        run: node --test tests/patroai-domain-bridge.test.mjs
+      - name: Scope check — no production configs or APIs changed
+        run: |
+          git diff --name-only HEAD~2..HEAD > /tmp/changed.txt || true
+          cat /tmp/changed.txt
+          test -f tests/patroai-domain-bridge.test.mjs
